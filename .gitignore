@@ -1,5 +1,5 @@
-.wp-content/languages/*
-.wp-content/cache
-.wp-content/uploads
-.wp-content/upgrade
-.wp-content/themes
+wp-content/languages/*
+wp-content/cache
+wp-content/uploads
+wp-content/upgrade
+wp-content/themes
