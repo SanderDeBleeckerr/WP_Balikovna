@@ -11,7 +11,8 @@ export function BalikovnaPicker({ rootElement, hiddenFieldId = "balikovna_point_
     function handleMessage(event) {
       // Accept only messages from Balikovna / Ceska posta domain
       if (event.origin !== "https://b2c.cpost.cz") return;
-      if (!event.data || event.data.message !== ".pickerResult") return;
+      const isPickerResult = event.data.message === "pickerResult" || event.data.message === ".pickerResult";
+      if (!event.data || !isPickerResult) return;
 
       const { point, phone } = event.data;
 

@@ -4,5 +4,6 @@ wp-content/uploads
 wp-content/upgrade
 wp-content/themes
 wp-content/plugins/akismet
+wp-content/plugins/woocommerce
 wp-content/plugins/**/node_modules
 wp-content/plugins/**/build
