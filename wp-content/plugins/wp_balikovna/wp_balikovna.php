@@ -118,7 +118,26 @@ function wp_balikovna_show_pickup_in_admin( $order ) {
 
     echo '</div>';
 }
+add_filter( 'woocommerce_order_formatted_shipping_address', 'wp_balikovna_override_shipping_address', 10, 2 );
+function wp_balikovna_override_shipping_address( $address, $order ) {
+    if ( ! $order instanceof WC_Order ) {
+        return $address;
+    }
+    if ( ! wp_balikovna_order_uses_balikovna( $order ) ) {
+        return $address; 
+    }
+    $point = wp_balikovna_get_point_from_order( $order );
+    if ( ! $point ) {
+        return $address;
+    }
 
+    $address['company']   = $point['name'] ?? $point['companyName'] ?? 'Balíkovna pickup';
+    $address['address_1'] = $point['street'] ?? '';
+    $address['address_2'] = ! empty( $point['id'] ) ? 'ID: ' . $point['id'] : '';
+    $address['city']      = $point['city'] ?? '';
+    $address['postcode']  = $point['zip'] ?? '';
+    return $address;
+}
 
 
 
@@ -147,3 +166,29 @@ function wp_balikovna_enqueue_scripts() {
     );
 }
 add_action('wp_enqueue_scripts', 'wp_balikovna_enqueue_scripts');
+
+
+
+# utility functions
+function wp_balikovna_get_point_from_order( WC_Order $order ) {
+    $json = $order->get_meta( '_balikovna_point_json' );
+    if ( ! $json ) {
+        return null;
+    }
+
+    $point = json_decode( $json, true );
+    if ( ! is_array( $point ) ) {
+        return null;
+    }
+
+    return $point;
+}
+
+function wp_balikovna_order_uses_balikovna( WC_Order $order ) {
+    foreach ( $order->get_shipping_methods() as $method ) {
+        if ( strpos( $method->get_method_id(), 'balikovna' ) === 0 ) {
+            return true;
+        }
+    }
+    return false;
+}
